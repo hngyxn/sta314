@@ -1,0 +1,86 @@
+---
+title: "Assignment 2 Question 5"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(ISLR2)
+```
+
+## Data preparation
+
+```{r prepare-data}
+data("Boston", package = "ISLR2")
+predictors <- Boston[, names(Boston) != "medv"]
+standardized <- scale(predictors)
+```
+
+## (a) K-means clustering
+
+```{r kmeans-all}
+set.seed(314)
+km_all <- kmeans(standardized, centers = 3, nstart = 20)
+cluster_means <- aggregate(
+  Boston[, c("crim", "rm", "lstat")],
+  by = list(cluster = km_all$cluster),
+  FUN = mean
+)
+cluster_means
+```
+
+Cluster 1 has the highest average crime rate and percentage of lower-status
+population, and the fewest rooms per dwelling on average. Cluster 2 has the
+lowest average crime rate and lower-status percentage, and the most rooms.
+Cluster 3 is intermediate on all three measures.
+
+## (b) Home values by cluster
+
+```{r medv-by-cluster}
+medv_summary <- data.frame(
+  cluster = sort(unique(km_all$cluster)),
+  mean_medv = as.numeric(tapply(Boston$medv, km_all$cluster, mean)),
+  sd_medv = as.numeric(tapply(Boston$medv, km_all$cluster, sd))
+)
+medv_summary
+```
+
+The clusters differ in average home value: cluster 1 averages about
+`r round(medv_summary$mean_medv[1], 1)` thousand dollars, cluster 2 about
+`r round(medv_summary$mean_medv[2], 1)` thousand, and cluster 3 about
+`r round(medv_summary$mean_medv[3], 1)` thousand. There is still variation
+within each cluster, as shown by the standard deviations.
+
+Although `medv` was excluded from clustering, it can be associated with the
+neighbourhood and housing variables used to form the clusters. These
+associations can produce differences in home values without implying that
+cluster membership causes them.
+
+## (c) Principal component analysis
+
+```{r pca}
+pca <- prcomp(standardized, center = FALSE, scale. = FALSE)
+scores <- pca$x[, 1:2]
+plot(scores, xlab = "PC1", ylab = "PC2",
+     main = "First two principal component scores", pch = 19, cex = 0.6)
+```
+
+The observations spread mainly along PC1, with some groupings and overlap
+rather than sharply separated groups. PC1 and PC2 together explain
+`r round(100 * sum(pca$sdev[1:2]^2) / sum(pca$sdev^2), 1)`% of the total
+standardized variance, so the plot does not show all variation in the data.
+
+## (d) K-means on the first two principal components
+
+```{r kmeans-pca}
+set.seed(314)
+km_pca <- kmeans(scores, centers = 3, nstart = 20)
+plot(scores, col = km_pca$cluster, pch = 19, cex = 0.6,
+     xlab = "PC1", ylab = "PC2", main = "K-means clusters in PC space")
+points(km_pca$centers, pch = 4, cex = 1.5, lwd = 2)
+legend("topright", legend = paste("Cluster", 1:3), col = 1:3, pch = 19)
+```
+
+Using PCA first can simplify the analysis by reducing the number of dimensions
+and filtering out some variation. However, retaining only two components
+discards information that might be useful for identifying clusters.

@@ -1,0 +1,358 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Assignment 1},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Assignment 1}
+\author{}
+\date{\vspace{-2.5em}}
+
+\begin{document}
+\maketitle
+
+\subsection{Question 5}\label{question-5}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(ISLR2)}
+\FunctionTok{library}\NormalTok{(leaps)}
+\FunctionTok{library}\NormalTok{(glmnet)}
+
+\FunctionTok{data}\NormalTok{(Boston)}
+\NormalTok{data }\OtherTok{\textless{}{-}}\NormalTok{ Boston}
+\NormalTok{p }\OtherTok{\textless{}{-}} \FunctionTok{ncol}\NormalTok{(data) }\SpecialCharTok{{-}} \DecValTok{1}   \CommentTok{\# number of predictors (12)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Part A}\label{part-a}
+
+\subsubsection{Choices made}\label{choices-made}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Subset selection (best and forward):} \texttt{regsubsets()}
+  gives the best model of each size 1 to \texttt{p}. Model size is
+  chosen by 10-fold cross-validation.
+\item
+  \textbf{Ridge and lasso:} \texttt{glmnet} with \(\lambda\) chosen by
+  10-fold CV (\texttt{cv.glmnet}, minimum CV error).
+\item
+  \textbf{Fair comparison:} the same random fold assignment is used for
+  all four methods, so their CV errors are directly comparable.
+\item
+  The seed is fixed for reproducibility.
+\end{itemize}
+
+\subsubsection{Best subset and forward
+selection}\label{best-subset-and-forward-selection}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{best\_fit    }\OtherTok{\textless{}{-}} \FunctionTok{regsubsets}\NormalTok{(crim }\SpecialCharTok{\textasciitilde{}}\NormalTok{ ., }\AttributeTok{data =}\NormalTok{ data, }\AttributeTok{nvmax =}\NormalTok{ p, }\AttributeTok{method =} \StringTok{"exhaustive"}\NormalTok{)}
+\NormalTok{forward\_fit }\OtherTok{\textless{}{-}} \FunctionTok{regsubsets}\NormalTok{(crim }\SpecialCharTok{\textasciitilde{}}\NormalTok{ ., }\AttributeTok{data =}\NormalTok{ data, }\AttributeTok{nvmax =}\NormalTok{ p, }\AttributeTok{method =} \StringTok{"forward"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Prediction helper for regsubsets objects (leaps does not provide one).}
+\CommentTok{\# The formula is fixed (crim \textasciitilde{} .) because regsubsets rewrites its stored call,}
+\CommentTok{\# so object$call[[2]] is not reliably the formula.}
+\NormalTok{predict.regsubsets }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(object, newdata, id, ...) \{}
+\NormalTok{  mat   }\OtherTok{\textless{}{-}} \FunctionTok{model.matrix}\NormalTok{(crim }\SpecialCharTok{\textasciitilde{}}\NormalTok{ ., newdata)}
+\NormalTok{  coefi }\OtherTok{\textless{}{-}} \FunctionTok{coef}\NormalTok{(object, }\AttributeTok{id =}\NormalTok{ id)}
+\NormalTok{  mat[, }\FunctionTok{names}\NormalTok{(coefi)] }\SpecialCharTok{\%*\%}\NormalTok{ coefi}
+\NormalTok{\}}
+
+\CommentTok{\# One common fold assignment shared by ALL methods}
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{314}\NormalTok{)}
+\NormalTok{k }\OtherTok{\textless{}{-}} \DecValTok{10}
+\NormalTok{folds }\OtherTok{\textless{}{-}} \FunctionTok{sample}\NormalTok{(}\FunctionTok{rep}\NormalTok{(}\DecValTok{1}\SpecialCharTok{:}\NormalTok{k, }\AttributeTok{length.out =} \FunctionTok{nrow}\NormalTok{(data)))}
+
+\CommentTok{\# k{-}fold CV MSE for every model size, for a given regsubsets method}
+\NormalTok{cv\_subset }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(method) \{}
+\NormalTok{  errs }\OtherTok{\textless{}{-}} \FunctionTok{matrix}\NormalTok{(}\ConstantTok{NA}\NormalTok{, k, p)}
+  \ControlFlowTok{for}\NormalTok{ (i }\ControlFlowTok{in} \DecValTok{1}\SpecialCharTok{:}\NormalTok{k) \{}
+\NormalTok{    fit }\OtherTok{\textless{}{-}} \FunctionTok{regsubsets}\NormalTok{(crim }\SpecialCharTok{\textasciitilde{}}\NormalTok{ ., }\AttributeTok{data =}\NormalTok{ data[folds }\SpecialCharTok{!=}\NormalTok{ i, ], }\AttributeTok{nvmax =}\NormalTok{ p, }\AttributeTok{method =}\NormalTok{ method)}
+    \ControlFlowTok{for}\NormalTok{ (j }\ControlFlowTok{in} \DecValTok{1}\SpecialCharTok{:}\NormalTok{p) \{}
+\NormalTok{      pred }\OtherTok{\textless{}{-}} \FunctionTok{predict.regsubsets}\NormalTok{(fit, data[folds }\SpecialCharTok{==}\NormalTok{ i, ], }\AttributeTok{id =}\NormalTok{ j)}
+\NormalTok{      errs[i, j] }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{((data}\SpecialCharTok{$}\NormalTok{crim[folds }\SpecialCharTok{==}\NormalTok{ i] }\SpecialCharTok{{-}}\NormalTok{ pred)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+\NormalTok{    \}}
+\NormalTok{  \}}
+  \FunctionTok{colMeans}\NormalTok{(errs)}
+\NormalTok{\}}
+
+\NormalTok{cv\_best    }\OtherTok{\textless{}{-}} \FunctionTok{cv\_subset}\NormalTok{(}\StringTok{"exhaustive"}\NormalTok{)}
+\NormalTok{cv\_forward }\OtherTok{\textless{}{-}} \FunctionTok{cv\_subset}\NormalTok{(}\StringTok{"forward"}\NormalTok{)}
+
+\NormalTok{size\_best    }\OtherTok{\textless{}{-}} \FunctionTok{which.min}\NormalTok{(cv\_best)}
+\NormalTok{size\_forward }\OtherTok{\textless{}{-}} \FunctionTok{which.min}\NormalTok{(cv\_forward)}
+\FunctionTok{c}\NormalTok{(}\AttributeTok{best\_CV\_size =}\NormalTok{ size\_best, }\AttributeTok{forward\_CV\_size =}\NormalTok{ size\_forward)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##    best_CV_size forward_CV_size 
+##               9               9
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Selected models at the CV{-}optimal size}
+\FunctionTok{coef}\NormalTok{(best\_fit, size\_best)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  (Intercept)           zn        indus          nox           rm          dis 
+##  13.18247199   0.04305936  -0.08820604 -10.46823468   0.63510592  -1.00637216 
+##          rad      ptratio        lstat         medv 
+##   0.56096588  -0.30423849   0.14040855  -0.22012525
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{coef}\NormalTok{(forward\_fit, size\_forward)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  (Intercept)           zn        indus          nox           rm          dis 
+##  13.18247199   0.04305936  -0.08820604 -10.46823468   0.63510592  -1.00637216 
+##          rad      ptratio        lstat         medv 
+##   0.56096588  -0.30423849   0.14040855  -0.22012525
+\end{verbatim}
+
+\subsubsection{Ridge and lasso}\label{ridge-and-lasso}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{x }\OtherTok{\textless{}{-}} \FunctionTok{model.matrix}\NormalTok{(crim }\SpecialCharTok{\textasciitilde{}}\NormalTok{ ., }\AttributeTok{data =}\NormalTok{ data)[, }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{]}
+\NormalTok{y }\OtherTok{\textless{}{-}}\NormalTok{ data}\SpecialCharTok{$}\NormalTok{crim}
+
+\CommentTok{\# alpha = 0: ridge; alpha = 1: lasso. foldid reuses the common folds.}
+\NormalTok{cv\_ridge }\OtherTok{\textless{}{-}} \FunctionTok{cv.glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{0}\NormalTok{, }\AttributeTok{foldid =}\NormalTok{ folds)}
+\NormalTok{cv\_lasso }\OtherTok{\textless{}{-}} \FunctionTok{cv.glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{1}\NormalTok{, }\AttributeTok{foldid =}\NormalTok{ folds)}
+
+\CommentTok{\# Coefficients at the CV{-}chosen lambda (a "." means exactly zero)}
+\FunctionTok{coef}\NormalTok{(cv\_ridge, }\AttributeTok{s =} \StringTok{"lambda.min"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 13 x 1 sparse Matrix of class "dgCMatrix"
+##                lambda.min
+## (Intercept)  5.222257e+00
+## zn           3.375080e-02
+## indus       -7.773854e-02
+## chas        -8.254911e-01
+## nox         -4.905342e+00
+## rm           5.165813e-01
+## age          9.537272e-05
+## dis         -7.217088e-01
+## rad          4.433556e-01
+## tax          3.737247e-03
+## ptratio     -1.642366e-01
+## lstat        1.563538e-01
+## medv        -1.584061e-01
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{coef}\NormalTok{(cv\_lasso, }\AttributeTok{s =} \StringTok{"lambda.min"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 13 x 1 sparse Matrix of class "dgCMatrix"
+##              lambda.min
+## (Intercept)  9.11267616
+## zn           0.03687566
+## indus       -0.06330576
+## chas        -0.66154648
+## nox         -6.45356269
+## rm           0.39432888
+## age          .         
+## dis         -0.78327672
+## rad          0.53737557
+## tax          .         
+## ptratio     -0.21461412
+## lstat        0.13424073
+## medv        -0.17586154
+\end{verbatim}
+
+\subsubsection{Summary of results}\label{summary-of-results}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{n\_lasso }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{coef}\NormalTok{(cv\_lasso, }\AttributeTok{s =} \StringTok{"lambda.min"}\NormalTok{))[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] }\SpecialCharTok{!=} \DecValTok{0}\NormalTok{)}
+\NormalTok{n\_ridge }\OtherTok{\textless{}{-}} \FunctionTok{sum}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{coef}\NormalTok{(cv\_ridge, }\AttributeTok{s =} \StringTok{"lambda.min"}\NormalTok{))[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] }\SpecialCharTok{!=} \DecValTok{0}\NormalTok{)}
+
+\NormalTok{results }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{Method       =} \FunctionTok{c}\NormalTok{(}\StringTok{"Best subset"}\NormalTok{, }\StringTok{"Forward stepwise"}\NormalTok{, }\StringTok{"Ridge"}\NormalTok{, }\StringTok{"Lasso"}\NormalTok{),}
+  \AttributeTok{Predictors   =} \FunctionTok{c}\NormalTok{(size\_best, size\_forward, n\_ridge, n\_lasso),}
+  \AttributeTok{CV\_MSE       =} \FunctionTok{c}\NormalTok{(}\FunctionTok{min}\NormalTok{(cv\_best), }\FunctionTok{min}\NormalTok{(cv\_forward), }\FunctionTok{min}\NormalTok{(cv\_ridge}\SpecialCharTok{$}\NormalTok{cvm), }\FunctionTok{min}\NormalTok{(cv\_lasso}\SpecialCharTok{$}\NormalTok{cvm))}
+\NormalTok{)}
+\NormalTok{results}\SpecialCharTok{$}\NormalTok{CV\_MSE }\OtherTok{\textless{}{-}} \FunctionTok{round}\NormalTok{(results}\SpecialCharTok{$}\NormalTok{CV\_MSE, }\DecValTok{3}\NormalTok{)}
+\NormalTok{results}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##             Method Predictors CV_MSE
+## 1      Best subset          9 42.991
+## 2 Forward stepwise          9 42.985
+## 3            Ridge         12 43.508
+## 4            Lasso         10 43.274
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{best\_method }\OtherTok{\textless{}{-}}\NormalTok{ results}\SpecialCharTok{$}\NormalTok{Method[}\FunctionTok{which.min}\NormalTok{(results}\SpecialCharTok{$}\NormalTok{CV\_MSE)]}
+\end{Highlighting}
+\end{Shaded}
+
+Best subset and forward stepwise selection choose a model with 9 and 9
+predictors respectively, and return coefficients of exactly zero for the
+excluded variables. Ridge regression applies an \(\ell_2\) penalty that
+shrinks coefficients toward zero but keeps 12 of the 12 predictors. The
+lasso applies an \(\ell_1\) penalty and sets some coefficients exactly
+to zero, keeping 10 predictors. The table above compares all four
+methods on the same CV folds.
+
+\subsection{Part B}\label{part-b}
+
+Model performance is evaluated with 10-fold cross-validation rather than
+training error. Training error always decreases as more predictors are
+added (or as \(\lambda\) shrinks), so it favours overly complex models.
+Cross-validation repeatedly holds out part of the data, so it estimates
+out-of-sample prediction error and lets us choose model size or
+\(\lambda\) that generalises well. The same folds are used for every
+method so differences in CV MSE reflect the methods and not the random
+splits.
+
+Based on the table in Part A, the method with the lowest CV MSE is
+\textbf{Forward stepwise}, so I propose it as the preferred model. If
+several methods have very similar CV MSE (differences small relative to
+fold-to-fold variation), the sparser model (fewer predictors) is
+preferable for interpretability.
+
+\subsection{Part C}\label{part-c}
+
+Whether the chosen model uses all 12 predictors depends on the method.
+Ridge keeps all predictors because the \(\ell_2\) penalty only shrinks
+coefficients and does not set them to exactly zero. Subset selection and
+the lasso perform variable selection: the lasso's \(\ell_1\) penalty can
+set coefficients exactly to zero, and subset selection excludes
+variables outright. If the chosen model is the lasso or a
+subset-selection model, it uses 10 or 9 of the 12 predictors (see the
+Predictors column in the Part A table), so it \textbf{does not} include
+every predictor whenever that count is below 12; the excluded predictors
+add little predictive value once the others are in the model.
+
+\end{document}

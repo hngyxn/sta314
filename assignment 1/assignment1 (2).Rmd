@@ -1,0 +1,123 @@
+---
+title: "Assignment 1"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+# Only global options are hidden here; all analysis code below is shown.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+## Question 5
+
+```{r load}
+library(ISLR2)
+library(leaps)
+library(glmnet)
+
+data(Boston)
+data <- Boston
+p <- ncol(data) - 1   # number of predictors (12)
+```
+
+## Part A
+
+### Choices made
+
+- **Subset selection (best and forward):** `regsubsets()` gives the best model of each size 1 to `p`. Model size is chosen by 10-fold cross-validation.
+- **Ridge and lasso:** `glmnet` with $\lambda$ chosen by 10-fold CV (`cv.glmnet`, minimum CV error).
+- **Fair comparison:** the same random fold assignment is used for all four methods, so their CV errors are directly comparable.
+- The seed is fixed for reproducibility.
+
+### Best subset and forward selection
+
+```{r subset-fit}
+best_fit    <- regsubsets(crim ~ ., data = data, nvmax = p, method = "exhaustive")
+forward_fit <- regsubsets(crim ~ ., data = data, nvmax = p, method = "forward")
+```
+
+```{r cv-setup}
+# Prediction helper for regsubsets objects (leaps does not provide one).
+# The formula is fixed (crim ~ .) because regsubsets rewrites its stored call,
+# so object$call[[2]] is not reliably the formula.
+predict.regsubsets <- function(object, newdata, id, ...) {
+  mat   <- model.matrix(crim ~ ., newdata)
+  coefi <- coef(object, id = id)
+  mat[, names(coefi)] %*% coefi
+}
+
+# One common fold assignment shared by ALL methods
+set.seed(314)
+k <- 10
+folds <- sample(rep(1:k, length.out = nrow(data)))
+
+# k-fold CV MSE for every model size, for a given regsubsets method
+cv_subset <- function(method) {
+  errs <- matrix(NA, k, p)
+  for (i in 1:k) {
+    fit <- regsubsets(crim ~ ., data = data[folds != i, ], nvmax = p, method = method)
+    for (j in 1:p) {
+      pred <- predict.regsubsets(fit, data[folds == i, ], id = j)
+      errs[i, j] <- mean((data$crim[folds == i] - pred)^2)
+    }
+  }
+  colMeans(errs)
+}
+
+cv_best    <- cv_subset("exhaustive")
+cv_forward <- cv_subset("forward")
+
+size_best    <- which.min(cv_best)
+size_forward <- which.min(cv_forward)
+c(best_CV_size = size_best, forward_CV_size = size_forward)
+```
+
+```{r subset-coefs}
+# Selected models at the CV-optimal size
+coef(best_fit, size_best)
+coef(forward_fit, size_forward)
+```
+
+### Ridge and lasso
+
+```{r glmnet}
+x <- model.matrix(crim ~ ., data = data)[, -1]
+y <- data$crim
+
+# alpha = 0: ridge; alpha = 1: lasso. foldid reuses the common folds.
+cv_ridge <- cv.glmnet(x, y, alpha = 0, foldid = folds)
+cv_lasso <- cv.glmnet(x, y, alpha = 1, foldid = folds)
+
+# Coefficients at the CV-chosen lambda (a "." means exactly zero)
+coef(cv_ridge, s = "lambda.min")
+coef(cv_lasso, s = "lambda.min")
+```
+
+### Summary of results
+
+```{r results-table}
+n_lasso <- sum(as.numeric(coef(cv_lasso, s = "lambda.min"))[-1] != 0)
+n_ridge <- sum(as.numeric(coef(cv_ridge, s = "lambda.min"))[-1] != 0)
+
+results <- data.frame(
+  Method       = c("Best subset", "Forward stepwise", "Ridge", "Lasso"),
+  Predictors   = c(size_best, size_forward, n_ridge, n_lasso),
+  CV_MSE       = c(min(cv_best), min(cv_forward), min(cv_ridge$cvm), min(cv_lasso$cvm))
+)
+results$CV_MSE <- round(results$CV_MSE, 3)
+results
+
+best_method <- results$Method[which.min(results$CV_MSE)]
+```
+
+Best subset and forward stepwise selection choose a model with `r size_best` and `r size_forward` predictors respectively, and return coefficients of exactly zero for the excluded variables. Ridge regression applies an $\ell_2$ penalty that shrinks coefficients toward zero but keeps `r n_ridge` of the `r p` predictors. The lasso applies an $\ell_1$ penalty and sets some coefficients exactly to zero, keeping `r n_lasso` predictors. The table above compares all four methods on the same CV folds.
+
+## Part B
+
+Model performance is evaluated with 10-fold cross-validation rather than training error. Training error always decreases as more predictors are added (or as $\lambda$ shrinks), so it favours overly complex models. Cross-validation repeatedly holds out part of the data, so it estimates out-of-sample prediction error and lets us choose model size or $\lambda$ that generalises well. The same folds are used for every method so differences in CV MSE reflect the methods and not the random splits.
+
+Based on the table in Part A, the method with the lowest CV MSE is **`r best_method`**, so I propose it as the preferred model. If several methods have very similar CV MSE (differences small relative to fold-to-fold variation), the sparser model (fewer predictors) is preferable for interpretability.
+
+## Part C
+
+Whether the chosen model uses all `r p` predictors depends on the method. Ridge keeps all predictors because the $\ell_2$ penalty only shrinks coefficients and does not set them to exactly zero. Subset selection and the lasso perform variable selection: the lasso's $\ell_1$ penalty can set coefficients exactly to zero, and subset selection excludes variables outright. If the chosen model is the lasso or a subset-selection model, it uses `r n_lasso` or `r size_best` of the `r p` predictors (see the Predictors column in the Part A table), so it **does not** include every predictor whenever that count is below `r p`; the excluded predictors add little predictive value once the others are in the model.

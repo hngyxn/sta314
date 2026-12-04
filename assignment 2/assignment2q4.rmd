@@ -1,0 +1,164 @@
+---
+title: "Assignment 2 Question 4"
+output: pdf_document
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(ggplot2)
+library(readr)
+library(gbm)
+```
+
+## Question 4
+
+
+### Data Summary
+
+This dataset comes from the UCI Machine Learning Repository (Cortez et al., 2009; <http://www3.dsi.uminho.pt/pcortez/wine/>; <http://www.vinhoverde.pt/en/>) and covers the **white wine** variant of Portuguese *Vinho Verde* wine from northern Portugal. The goal is to model wine quality from physicochemical test inputs and sensory output scores.
+
+* **Structure & Scale:** Multivariate dataset with **4,898 instances** and **11 real-valued features**, with **no missing values**.
+* **Domain & Tasks:** Listed under *Business* and supports both **classification** and **regression** tasks on ordered, imbalanced quality classes (where "normal" wines far outnumber extreme "excellent" or "poor" wines).
+* **Available Variables & Omissions:** Due to privacy and logistical constraints, only physicochemical inputs and sensory quality scores are provided—contextual attributes such as grape variety, brand, and selling price are omitted.
+* **Modeling Considerations:** Quality classes are ordered and imbalanced, making rare-class or outlier detection relevant for extreme ratings, while feature selection is worth exploring because the relevance of all 11 input variables is uncertain.
+
+### List of input features and response variable:
+- Fixed acidity
+- Volatile acidity
+- Citric acid
+- Residual sugar
+- Chlorides
+- Free sulfur dioxide
+- Total sulfur dioxide
+- Density
+- pH
+- Sulphates
+- Alcohol
+- Quality (response variable)
+
+### Load library and wine quality dataset
+```{r load-data}
+library(readr)
+wine <- readr::read_delim("wine+quality/winequality-white.csv", delim = ";")
+names(wine) <- make.names(names(wine)) # Ensure column names are syntactically valid especially for random forests since it kept breaking
+```
+
+### EDA (Quality Distribution, Scatterplot Matrix)
+```{r EDA}
+library(ggplot2)
+ggplot(wine, aes(x = quality)) +
+  geom_bar() +
+  labs(title = "Distribution of Wine Quality", x = "Quality", y = "Count")
+pairs(wine[, -which(names(wine) == "quality")], col = wine$quality)
+```
+
+
+### Regression reasoning
+The response variable, `quality`, is an ordered discrete variable representing wine quality scores. Since the goal is to predict a continuous outcome based on multiple input features, a regression approach is appropriate. Boosting can be applied to improve predictive performance by combining multiple weak learners into a strong model. Bagging can help reduce variance and improve model stability by aggregating predictions from multiple bootstrap samples. Random forests can further enhance predictive accuracy by combining bagging with feature randomness to decorrelate trees and reduce overfitting.
+
+### Split the dataset into training and test sets 80/20
+```{r split-data}
+set.seed(314)
+train_indices <- sample(seq_len(nrow(wine)), size = 0.8 * nrow(wine))
+train <- wine[train_indices, ]
+test <- wine[-train_indices, ]
+```
+
+### Baseline Linear Regression Model
+```{r baseline-lm}
+lm_model <- lm(quality ~ ., data = train)
+summary(lm_model)
+```
+
+### Predict on the test set using the baseline linear regression model
+```{r predict-test-lm}
+lm_pred <- predict(lm_model, newdata = test)
+head(lm_pred)
+```
+### Evaluate the baseline model performance using test Mean Squared Error (MSE)
+```{r evaluate-test-lm}
+lm_mse <- mean((lm_pred - test$quality)^2)
+lm_mse
+```
+
+### Apply boosting to the training set
+```{r boosting}
+library(gbm)
+set.seed(314)
+boost_model <- gbm(quality ~ ., data = train, distribution = "gaussian", n.trees = 1000, interaction.depth = 3)
+summary(boost_model)
+```
+### Tune via cross validation
+
+```{r cv-boosting}
+set.seed(314)
+cv_model <- gbm(quality ~ ., data = train, distribution = "gaussian", n.trees = 1000, interaction.depth = 3, cv.folds = 5)
+best_iter <- gbm.perf(cv_model, method = "cv")
+best_iter
+```
+
+Number of trees: `r best_iter`
+Shrinkage/learning rate: `r cv_model$shrinkage`
+Interaction depth: `r cv_model$interaction.depth`
+
+### Predict on the test set
+```{r predict-test}
+pred <- predict(boost_model, newdata = test, n.trees = best_iter)
+head(pred)
+```
+### Evaluate the model performance using test Mean Squared Error (MSE)
+```{r evaluate-test}
+mse <- mean((pred - test$quality)^2)
+mse
+```
+
+### Apply bagging to the training set
+```{r bagging}
+library(randomForest)
+set.seed(314)
+bag_model <- randomForest(quality ~ ., data = train, mtry = ncol(train) - 1, ntree = 1000)
+bag_model
+```
+### Predict on the test set using the bagging model
+```{r predict-test-bag}
+bag_pred <- predict(bag_model, newdata = test)
+head(bag_pred)
+```
+### Evaluate the bagging model performance using test Mean Squared Error (MSE)
+```{r evaluate-test-bag}
+bag_mse <- mean((bag_pred - test$quality)^2)
+bag_mse
+```
+
+### Apply random forest to the training set (p/3 features at each split)
+```{r random-forest}
+set.seed(314)
+rf_model <- randomForest(quality ~ ., data = train, mtry = floor(sqrt(ncol(train) - 1)), ntree = 1000)
+rf_model
+```
+### Predict on the test set using the random forest model
+```{r predict-test-rf}
+rf_pred <- predict(rf_model, newdata = test)
+head(rf_pred)
+```
+### Evaluate the random forest model performance using test Mean Squared Error (MSE)
+```{r evaluate-test-rf}
+rf_mse <- mean((rf_pred - test$quality)^2)
+rf_mse
+```
+
+### Summary table of all model performances (Linear, Boosting, Bagging, Random Forest)
+```{r summary-table}
+model_names <- c("Linear Regression", "Boosting", "Bagging", "Random Forest")
+model_mse <- c(lm_mse, mse, bag_mse, rf_mse)
+summary_table <- data.frame(Model = model_names, Test_MSE = model_mse)
+summary_table
+```
+
+### Comparison to simple baseline
+All three ensemble methods (boosting, bagging, and random forest) reduced the test Mean Squared Error (MSE) compared to the linear regression baseline, capturing nonlinear relationships and predictor interactions that a simple linear model misses. Boosting sequentially fits trees to prior errors to reduce bias, bagging averages independent bootstrap trees to lower variance, and random forest adds random feature selection at each split to decorrelate trees further.
+
+### Best performing approach
+Random forest achieved the lowest test MSE among all candidate models, delivering the most accurate and stable out-of-sample predictions. This performance reflects the bias–variance trade-off: combining bootstrap aggregation with random feature subsets decorrelates individual trees, reducing variance substantially without noticeably inflating bias.
+
+### Insights and limitations
+While random forest performed best on the test set, it involves practical trade-offs: global interpretability is lower than linear regression (relying on importance metrics rather than direct coefficients), and fitting hundreds of trees requires more computation than a linear fit. In addition, the white wine dataset has skewed/imbalanced quality ratings (concentrated in middle scores rather than rare extremes) and lacks contextual metadata such as grape variety, vintage, or price, which limits how far physicochemical features alone can explain sensory quality.
